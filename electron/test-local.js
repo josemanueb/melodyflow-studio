@@ -107,8 +107,22 @@ async function main() {
   const failed = results.filter((entry) => !entry.condition).length
   console.log(`\nRESULTADO: ${results.length - failed} pasaron, ${failed} fallaron`)
 
-  await server.close()
-  fs.rmSync(tmpDir, { recursive: true, force: true })
+  // La limpieza del temporal nunca debe afectar el resultado de la prueba.
+  const cleanup = async () => {
+    try {
+      await server.close()
+    } catch {
+      // Ignorado: el servidor se cierra igual en el catch.
+    }
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    } catch {
+      // En Windows a veces falla el borrado de temporales: no es un fallo
+      // de la prueba, solo de limpieza.
+    }
+  }
+
+  await cleanup()
   process.exit(failed ? 1 : 0)
 }
 
@@ -119,6 +133,10 @@ main().catch(async (err) => {
   } catch {
     // Nada que hacer.
   }
-  fs.rmSync(tmpDir, { recursive: true, force: true })
+  try {
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  } catch {
+    // Ignorado: la limpieza nunca debe enmascarar el error real.
+  }
   process.exit(1)
 })
