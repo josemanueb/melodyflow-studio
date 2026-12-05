@@ -148,6 +148,8 @@ La web usa los siguientes endpoints del API de ACE-Step:
 
 La generación es **asíncrona**: la web hace polling a `/query_result` cada 20 s hasta que la canción está lista, y persiste el `task_id` en `localStorage` para recuperarla aunque recargues la página.
 
+> Si ACE-Step escucha en otro host o puerto, define `window.MELODYFLOW_API_BASE` antes de cargar el script, o guarda la URL en `localStorage` con la clave `melodyflow_api_base`.
+
 ---
 
 ## ⚙️ Consejos de rendimiento
@@ -192,4 +194,6 @@ melodyflow-studio/
 
 ## 📜 Licencia
 
-Uso personal y educativo. El backend (modelo) sigue la licencia de [ACE-Step](https://github.com/ace-step).
+Este proyecto se distribuye bajo la licencia **MIT** (ver [LICENSE](LICENSE)).
+
+El backend (modelo ACE-Step) se distribuye por separado y mantiene su propia licencia: [ACE-Step](https://github.com/ace-step).

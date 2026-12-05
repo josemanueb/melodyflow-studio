@@ -486,7 +486,16 @@ audio::-webkit-media-controls-panel { background: var(--panel2); }
 <div id="toast"></div>
 
 <script>
-const API_BASE = "http://127.0.0.1:7861";
+const DEFAULT_API_BASE = "http://127.0.0.1:7861";
+const API_BASE = (() => {
+  try {
+    return window.MELODYFLOW_API_BASE ||
+      localStorage.getItem("melodyflow_api_base") ||
+      DEFAULT_API_BASE;
+  } catch {
+    return DEFAULT_API_BASE;
+  }
+})();
 
 const $ = id => document.getElementById(id);
 const genBtn = $("genBtn");
@@ -913,15 +922,14 @@ function renderResults(audios) {
   resultsEl.innerHTML = "";
   audios.forEach((a, idx) => {
     const m = a.metas || {};
-    const url = (a.url || a.file || "").startsWith("http")
-      ? (a.url || a.file)
-      : API_BASE + (a.url || a.file);
+    const rawUrl = a.url || a.file || "";
+    const url = rawUrl.startsWith("http") ? rawUrl : API_BASE + rawUrl;
     const meta = [];
-    if (a.duration || m.duration) meta.push(`⏱ ${Math.round(a.duration || m.duration)} s`);
-    if (a.bpm || m.bpm) meta.push(`🎹 ${a.bpm || m.bpm} BPM`);
-    if (a.keyscale || m.keyscale) meta.push(`🎼 ${a.keyscale || m.keyscale}`);
-    if (a.seed && a.seed >= 0) meta.push(`🌱 seed ${a.seed}`);
-    if (a.vocal_language) meta.push(`🗣 ${fmtLang(a.vocal_language)}`);
+    if (a.duration || m.duration) meta.push(`⏱ ${escapeHtml(String(Math.round(a.duration || m.duration)))} s`);
+    if (a.bpm || m.bpm) meta.push(`🎹 ${escapeHtml(String(a.bpm || m.bpm))} BPM`);
+    if (a.keyscale || m.keyscale) meta.push(`🎼 ${escapeHtml(String(a.keyscale || m.keyscale))}`);
+    if (a.seed && a.seed >= 0) meta.push(`🌱 seed ${escapeHtml(String(a.seed))}`);
+    if (a.vocal_language) meta.push(`🗣 ${escapeHtml(fmtLang(a.vocal_language))}`);
 
     const div = document.createElement("div");
     div.className = "result-item";
@@ -931,7 +939,7 @@ function renderResults(audios) {
         <button class="delete-btn" data-task-id="${escapeHtml(a.task_id || "")}" title="Eliminar esta canción">🗑 Eliminar</button>
       </div>
       <div class="result-meta">${meta.length ? meta.map(m => `<span>${m}</span>`).join("") : "<span>—</span>"}</div>
-      <audio id="audio-${idx}" controls crossorigin="anonymous" src="${url}"></audio>
+      <audio id="audio-${idx}" controls crossorigin="anonymous" src="${escapeHtml(url)}"></audio>
       <div class="visualizer-wrap">
         <span class="vis-label">✨ Visualizador</span>
         <canvas data-for="audio-${idx}" width="600" height="90"></canvas>

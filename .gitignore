@@ -1,0 +1,21 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporales
+*.tmp
+*~
+
+# Audio generado / referencias locales (no forma parte del repo)
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.opus
