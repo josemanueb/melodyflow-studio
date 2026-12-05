@@ -2,26 +2,45 @@
 
 # 🎵 MelodyFlow Studio
 
-**Genera música con IA en tu propio equipo: local, gratuita e ilimitada.**
+**Genera música en tu propio equipo: local, gratuita e ilimitada.**
 
-Interfaz web moderna y visual conectada a [ACE-Step](https://github.com/ace-step), el modelo de generación musical de código abierto. Sin límites, sin nubes, sin suscripciones: todo corre en tu máquina.
+Aplicación de escritorio que funciona **nada más descargarla**. Incluye un motor
+de música propio que no necesita instalar nada; si tienes [ACE-Step](https://github.com/ace-step)
+en marcha, lo detecta y lo usa automáticamente para generar con IA.
 
 ![Estado](https://img.shields.io/badge/estado-activo-brightgreen)
+![Licencia](https://img.shields.io/badge/Licencia-MIT-green)
+![Plataformas](https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Build](https://github.com/josemanueb/melodyflow-studio/actions/workflows/build.yml/badge.svg)
 
 </div>
 
 ---
 
+## ✨ Dos modos, misma app
+
+| Modo | Qué necesita | Qué obtienes |
+|------|--------------|--------------|
+| 🎛️ **Local** | **Nada**. Viene incluido. | Canciones instrumentales por síntesis, listas en segundos. Sin instalar, sin internet. |
+| 🤖 **ACE-Step (IA)** | ACE-Step corriendo en `127.0.0.1:7861` (opcional). | Música generada por IA, con voces y mayor calidad. |
+
+La app elige sola: si al arrancar detecta ACE-Step, usa IA; si no, usa el motor
+local. **Nunca te obliga a instalar nada adicional.**
+
+> El modo local **no es IA**: es un generador procedural (acordes, bajo, arpegio,
+> melodía y batería sintetizados). Suena como un loop instrumental y no canta.
+> Sirve para que la app funcione al instante y para probarla sin montar el modelo.
+
 ## ✨ Características
 
-- 🎵 **Generación desde texto** — describe tu canción (o pega una letra) y MelodyFlow la crea.
-- 🎧 **Remix / Cover** — sube un audio de referencia y transformalo a un nuevo estilo con intensidad ajustable.
-- 🎨 **Herramientas de estilo** — elige género (13), mood (10), instrumentos (12) y voces (6) con selectores de chips; se inyectan en el prompt automáticamente.
-- ✨ **Efectos visuales en tiempo real** — barras 3D, waveform, pulsos, aurora y vinilo que reaccionan al audio mientras suena.
-- 📊 **Visualizador de espectro + "Melody Player"** — análisis de frecuencia en vivo y frase motivacional aleatoria al escuchar.
-- 🔊 **Notificación de sonido** — un chime te avisa cuando la generación termina.
-- 📂 **Historial persistente** — las canciones se guardan en el servidor y reaparecen aunque cierres o recargues la pestaña (resiliente a interrupciones).
-- 🗑 **Eliminar canciones** — si una no te gusta, bórrala de la lista (archivo y registro).
+- 🎵 **Generación desde texto** — describe tu canción (o pega una letra).
+- 🎧 **Remix / Cover** — sube un audio de referencia y genera una versión nueva.
+- 🎨 **Herramientas de estilo** — género (13), mood (10), instrumentos (12) y voces (6).
+- ✨ **Efectos visuales en tiempo real** — barras 3D, waveform, pulsos, aurora y vinilo.
+- 📊 **Visualizador de espectro + "Melody Player"**.
+- 🔊 **Notificación de sonido** al terminar la generación.
+- 📂 **Historial persistente** — las canciones reaparecen aunque cierres la app.
+- 🗑 **Eliminar canciones** — borra el archivo y el registro.
 - 🏷 **Logo de marca** — coloca `logo.png` junto a `index.html` y aparecerá en la esquina.
 
 ## 🖼 Vista previa
@@ -29,7 +48,7 @@ Interfaz web moderna y visual conectada a [ACE-Step](https://github.com/ace-step
 ```
 ┌──────────────────────────────────────────────┐
 │ (JMB)  MelodyFlow Studio            ● servidor│
-│         Generación de música con IA local     │
+│         Generación de música local            │
 │                                              │
 │  [modo: crear desde cero | remix]            │
 │  Prompt: ________________________________    │
@@ -50,125 +69,122 @@ Interfaz web moderna y visual conectada a [ACE-Step](https://github.com/ace-step
 
 ---
 
-## 🚀 Instalación
+## 🚀 Descargar y usar
 
-### Requisitos
+1. Entra en **[Releases](https://github.com/josemanueb/melodyflow-studio/releases)**.
+2. Descarga el archivo de tu sistema:
+   - **Windows**: `MelodyFlow Studio Setup *.exe` (instalador) o `*.exe` portable.
+   - **Linux**: `*.AppImage` (dale permisos con `chmod +x` y ejecútalo) o `.deb`.
+   - **macOS**: `*.dmg`.
+3. Ábrelo. Ya está: no hay que instalar Python, ni modelos, ni ACE-Step.
 
-- **ACE-Step** instalado y funcional (CPU o GPU, NVIDIA recomendada para velocidad).
-- Python 3.11+ y `uv` (el gestor de entornos que usa ACE-Step).
-- Git (para clonar).
+La primera vez tarda unos segundos en arrancar su servidor interno. Verás el
+estado **“Modo local (sin IA)”** abajo; la generación tarda unos segundos.
 
-### 1. Clona la interfaz
+### Usar ACE-Step (opcional)
 
-```bash
-git clone https://github.com/josemanueb/melodyflow-studio.git ~/Desktop/MelodyFlow-Studio
-```
+Si ya tienes ACE-Step instalado, arráncalo en el puerto **7861** y abre
+MelodyFlow después. El estado cambiará a **“ACE-Step (IA) conectado”** y la app
+le pasará las peticiones. Si ACE-Step no está, la app sigue funcionando en local.
 
-### 2. Arranca el backend de ACE-Step (API en el puerto 7861)
-
-```bash
-cd ~/Downloads/ACE-Step
-uv run --no-sync acestep \
-  --enable-api \
-  --config_path acestep-v15-base \
-  --device cpu \
-  --quantization none \
-  --init_llm false \
-  --port 7861 \
-  --server-name 127.0.0.1
-```
-
-> **Nota para CPU sin AVX2** (p. ej. AMD FX): usa siempre `--no-sync` con `uv run`, o `uv` intentará descargar un wheel de Windows de `flash-attn` y fallará.
-
-### 3. Sirve la web (puerto 7862)
+También puedes apuntar a otro host/puerto:
 
 ```bash
-cd ~/Desktop/MelodyFlow-Studio
-python3 -m http.server 7862 --bind 127.0.0.1 --directory .
+MELODYFLOW_ACE_STEP_URL=http://127.0.0.1:9000 melodyflow-studio
 ```
 
-> La web debe servirse por HTTP: abrir el `.html` directamente (`file://`) desde algunos editores puede mostrar el código en lugar de la interfaz.
+o forzar un modo concreto:
 
-### 4. Abre el navegador
+```bash
+MELODYFLOW_MODE=local melodyflow-studio
+MELODYFLOW_MODE=acestep melodyflow-studio
+```
 
-**http://127.0.0.1:7862/index.html**
+### Modo navegador (avanzado, legado)
+
+Los scripts `start_melodyflow.sh` / `.bat` siguen existiendo para servir la
+interfaz en el navegador junto a ACE-Step (requieren Python y `uv`). La app de
+escritorio **no los necesita**.
 
 ---
 
-## 🚀 Lanzador automático (`start_melodyflow.sh`)
+## 🛠️ Compilar desde el código
 
-En lugar de arrancar todo a mano, usa el script:
+Requisitos: **Node.js 18+** (probado con Node 20).
 
 ```bash
-bash ~/Desktop/MelodyFlow-Studio/start_melodyflow.sh
+git clone https://github.com/josemanueb/melodyflow-studio.git
+cd melodyflow-studio
+npm ci
+npm start            # abre la app en modo local o ACE-Step si lo detecta
 ```
 
-Hace todo por ti:
+Para generar los instaladores:
 
-1. Activa la swap si es necesario.
-2. Arranca la API de ACE-Step en el puerto **7861** (si no está ya en marcha) con timeout de generación de **10 horas**.
-3. Espera hasta 5 minutos a que el servidor responda en `/health`.
-4. Sirve la web en el puerto **7862**.
-5. Abre la interfaz en tu navegador predeterminado.
+```bash
+npm run dist:linux   # AppImage + .deb
+npm run dist:win     # portable + instalador NSIS
+npm run dist:mac     # .dmg
+```
 
-También puedes añadir un acceso directo en el escritorio apuntando al script.
+Los archivos aparecen en `release/`. El CI (`.github/workflows/build.yml`) los
+compila automáticamente para Windows, Linux y macOS; al subir un tag `v*` se
+publican en Releases.
 
-## 🪟 Windows (`.bat`)
+## ✅ Pruebas
 
-Para usar MelodyFlow Studio en Windows:
+```bash
+npm run test:local
+```
 
-1. Clona el repo (o descarga `index.html`, `start_melodyflow.bat` y `logo.png` si lo tienes) en una carpeta.
-2. Asegúrate de tener **Python** (marca "Add to PATH" al instalarlo) y **`uv`** (`pip install uv`).
-3. Ten ACE-Step descargado en una carpeta (p. ej. `C:\ACE-Step`) y edita la línea `set "ACESTEP_DIR=C:\ACE-Step"` del `.bat` si tu carpeta es otra.
-4. Haz doble clic en **`start_melodyflow.bat`**:
-
-   - Verifica Python y `uv`.
-   - Arranca la API de ACE-Step en el puerto **7861** (ventana "ACE-Step API").
-   - Espera a que responda (hasta 5 min).
-   - Sirve la web en el puerto **7862** (ventana "MelodyFlow Web").
-   - Abre la interfaz en el navegador.
-
-Para detener todo, cierra las ventanas **"ACE-Step API"** y **"MelodyFlow Web"**.
+Arranca el servidor en modo local y comprueba de extremo a extremo: salud,
+interfaz, creación de tarea, generación de un WAV válido, metadatos, historial,
+subida de referencia y borrado. **13 comprobaciones, sin ACE-Step ni Electron.**
 
 ---
 
-## 🔌 API del backend
+## 🔌 API local (compatible con ACE-Step)
 
-La web usa los siguientes endpoints del API de ACE-Step:
+La app expone en `127.0.0.1:7862` la misma API que usa la interfaz:
 
 | Endpoint | Método | Uso |
 |---|---|---|
-| `/health` | GET | Estado del servidor |
+| `/health` | GET | Estado y modo (`local` o `acestep`) |
 | `/upload_reference` | POST | Sube el audio de referencia para remix |
-| `/release_task` | POST | Lanza la generación (devuelve `task_id` al instante) |
+| `/release_task` | POST | Lanza la generación (devuelve `task_id`) |
 | `/query_result` | POST | Consulta el estado/resultado de una tarea |
-| `/get_history` | GET | Lista todos los resultados guardados |
+| `/get_history` | GET | Lista los resultados guardados |
 | `/delete_result` | POST | Elimina una canción (archivo + registro) |
-| `/v1/audio?path=…` | GET | Descarga el audio generado |
+| `/v1/audio?path=…` | GET | Descarga el audio generado (soporta Range) |
 
-La generación es **asíncrona**: la web hace polling a `/query_result` cada 20 s hasta que la canción está lista, y persiste el `task_id` en `localStorage` para recuperarla aunque recargues la página.
+La generación es **asíncrona**: la interfaz hace polling a `/query_result`
+(cada 800 ms en modo local, 20 s con ACE-Step) y persiste el `task_id` en
+`localStorage` para recuperarlo aunque recargues.
+
+> Si sirves la interfaz por tu cuenta, define `window.MELODYFLOW_API_BASE` antes
+> de cargar el script o guarda la URL en `localStorage` con la clave
+> `melodyflow_api_base`.
 
 ---
 
-## ⚙️ Consejos de rendimiento
+## ⚙️ Rendimiento
 
-| Hardware | Recomendado |
+| Modo | Tiempo típico (30 s de música) |
 |---|---|
-| GPU NVIDIA (6+ GB VRAM) | 32 pasos, 30 s, ~1-3 min por canción |
-| CPU moderno (AVX2) | 16 pasos, 20-30 s, ~15-45 min por canción |
-| CPU sin AVX2 | 16 pasos, 20 s (30 s puede tardar horas) |
+| **Local** | 2–5 s en cualquier CPU moderna (sin GPU) |
+| **ACE-Step + GPU** | ~1–3 min |
+| **ACE-Step + CPU** | 15–45 min |
 
-- **Pasos**: `16` es rápido y suena bien; `32` da más detalle pero dobla el tiempo.
-- **Duración**: a partir de 30 s los tiempos de CPU crecen mucho.
-- Ajusta `ACESTEP_GENERATION_TIMEOUT` en `start_melodyflow.sh` (por defecto `36000` s = 10 h) si generas en CPU con muchos pasos.
+En modo local la duración se respeta, pero el resultado es un loop instrumental
+sencillo. Para calidad de producción, usa ACE-Step.
 
 ---
 
 ## 🔒 Privacidad
 
-- ✅ Todo se procesa **en local** — ninguna pista sube a la nube.
+- ✅ Todo se procesa **en local** — ninguna pista sale de tu equipo.
 - ✅ **Ilimitado** — genera tantas canciones como quieras.
-- ✅ Sin cuentas, sin anuncios, sin planes.
+- ✅ Sin cuentas, sin anuncios, sin suscripciones.
 
 ---
 
@@ -176,20 +192,30 @@ La generación es **asíncrona**: la web hace polling a `/query_result` cada 20 
 
 ```
 melodyflow-studio/
-├── index.html              # La aplicación web completa (CSS + JS + HTML)
-├── start_melodyflow.sh     # Lanzador automático para Linux (API + web + navegador)
-├── start_melodyflow.bat    # Lanzador automático para Windows
-└── README.md
+├── electron/
+│   ├── main.js            # Ventana y arranque de la app
+│   ├── server.js          # Servidor local + API compatible con ACE-Step
+│   ├── generator.js       # Motor de síntesis (sin dependencias)
+│   ├── acestep.js         # Detección y proxy hacia ACE-Step
+│   └── test-local.js      # Pruebas de extremo a extremo del modo local
+├── index.html             # Interfaz completa (CSS + JS + HTML)
+├── icon.png / icon.ico    # Iconos de la app
+├── package.json           # Scripts y configuración de empaquetado
+├── .github/workflows/     # CI que compila y publica instaladores
+├── start_melodyflow.sh    # Lanzador legado de navegador + ACE-Step
+└── start_melodyflow.bat   # Lanzador legado de navegador + ACE-Step
 ```
-
-> ⚠️ Este repositorio contiene **solo la interfaz**. El modelo de IA y el backend pertenecen a [ACE-Step](https://github.com/ace-step), que debe instalarse por separado.
 
 ---
 
 ## 🤝 Contribuir
 
-¿Ideas, bugs o mejoras? Abre un [issue](https://github.com/josemanueb/melodyflow-studio/issues) o propón un *pull request*.
+¿Ideas, bugs o mejoras? Abre un [issue](https://github.com/josemanueb/melodyflow-studio/issues)
+o propón un *pull request*.
 
 ## 📜 Licencia
 
-Uso personal y educativo. El backend (modelo) sigue la licencia de [ACE-Step](https://github.com/ace-step).
+Este proyecto se distribuye bajo la licencia **MIT** (ver [LICENSE](LICENSE)).
+
+ACE-Step se distribuye por separado y mantiene su propia licencia:
+[ACE-Step](https://github.com/ace-step).

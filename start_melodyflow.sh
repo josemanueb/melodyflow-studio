@@ -1,5 +1,8 @@
 #!/bin/bash
 # MelodyFlow Studio - lanza el servidor ACE-Step (puerto 7861) y la interfaz web (puerto 7862)
+#
+# MODO NAVEGADOR (legado). Requiere Python, uv y ACE-Step instalados.
+# Para el uso normal descarga la app de escritorio desde Releases: no necesita nada.
 export PATH="$HOME/.local/bin:$PATH"
 export ACESTEP_GENERATION_TIMEOUT=36000
 export ACESTEP_CONFIG_PATH="${ACESTEP_CONFIG_PATH:-acestep-v15-turbo}"

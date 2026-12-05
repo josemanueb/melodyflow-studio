@@ -6,6 +6,10 @@ setlocal enabledelayedexpansion
 rem ============================================================
 rem  MelodyFlow Studio - lanzador para Windows
 rem  Arranca el API de ACE-Step (7861) y la web (7862)
+rem
+rem  MODO NAVEGADOR (legado). Requiere Python, uv y ACE-Step.
+rem  Para el uso normal descarga la app de escritorio desde Releases:
+rem  no necesita instalar nada adicional.
 rem ============================================================
 
 rem --- RUTA DE ACE-STEP: por defecto en la carpeta Descargas del usuario ---

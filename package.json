@@ -1,0 +1,65 @@
+{
+  "name": "melodyflow-studio",
+  "version": "1.2.0",
+  "description": "Genera música en local: motor propio sin instalar nada y ACE-Step opcional",
+  "author": {
+    "name": "josemanueb",
+    "email": "josemanueb@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test:local": "node electron/test-local.js",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:all": "electron-builder --linux --win --mac"
+  },
+  "devDependencies": {
+    "electron": "^35.3.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.josemanueb.melodyflow",
+    "productName": "MelodyFlow Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "index.html",
+      "icon.png",
+      "icon.jpeg",
+      "icon.ico",
+      "LICENSE",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "icon.png",
+      "category": "AudioVideo;Audio"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "icon.png",
+      "category": "public.app-category.music"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
