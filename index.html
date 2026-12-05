@@ -486,7 +486,13 @@ audio::-webkit-media-controls-panel { background: var(--panel2); }
 <div id="toast"></div>
 
 <script>
-const DEFAULT_API_BASE = "http://127.0.0.1:7861";
+// La app de escritorio carga esta pagina desde su propio servidor y anade
+// ?app=1: en ese caso la API vive en el mismo origen. Si se abre el archivo
+// directamente o con el servidor estatico antiguo, se usa ACE-Step en 7861.
+const IS_DESKTOP_APP = new URLSearchParams(location.search).get("app") === "1";
+const DEFAULT_API_BASE = IS_DESKTOP_APP
+  ? location.origin
+  : "http://127.0.0.1:7861";
 const API_BASE = (() => {
   try {
     return window.MELODYFLOW_API_BASE ||
@@ -645,12 +651,26 @@ document.querySelectorAll(".lyric-btn").forEach(btn => {
 
 /* ---------- Server status ---------- */
 let isGenerating = false;
+let serverMode = null;
+let localNoticeShown = false;
 async function checkHealth() {
   try {
     const r = await fetch(API_BASE + "/health", { signal: AbortSignal.timeout(4000) });
     if (r.ok) {
+      let mode = "acestep";
+      try {
+        const info = await r.json();
+        if (info && info.data && info.data.mode) mode = info.data.mode;
+      } catch (e) {}
+      serverMode = mode;
       $("statusDot").classList.add("on");
-      $("statusText").textContent = "Servidor conectado";
+      $("statusText").textContent = mode === "local"
+        ? "Modo local (sin IA)"
+        : "ACE-Step (IA) conectado";
+      if (mode === "local" && !localNoticeShown) {
+        localNoticeShown = true;
+        toast("Modo local activo: funciona sin instalar nada");
+      }
       if (!isGenerating) genBtn.disabled = false;
       return true;
     }
@@ -685,8 +705,9 @@ function startProgress() {
     barFill.style.width = pct + "%";
     const mins = Math.floor(elapsed / 60);
     const secs = Math.floor(elapsed % 60);
-    $("statusMsg").textContent =
-      "Generando… " + (mins ? mins + "m " : "") + secs + "s · puede tardar varios minutos en CPU";
+    $("statusMsg").textContent = serverMode === "local"
+      ? "Generando con el motor local… " + (mins ? mins + "m " : "") + secs + "s"
+      : "Generando… " + (mins ? mins + "m " : "") + secs + "s · puede tardar varios minutos en CPU";
     animId = requestAnimationFrame(tick);
   }
   tick();
@@ -789,7 +810,9 @@ async function generate() {
     if (!pending.includes(taskId)) pending.push(taskId);
     localStorage.setItem("melodyflow_pending", JSON.stringify(pending));
 
-    // Poll /query_result until the task finishes.
+    // Poll /query_result until the task finishes. El motor local termina en
+    // segundos, asi que no tiene sentido esperar 20 s entre consultas.
+    const pollMs = serverMode === "local" ? 800 : 20000;
     let audios = null;
     for (let i = 0; i < 6000; i++) {
       const qr = await fetch(API_BASE + "/query_result", {
@@ -808,7 +831,7 @@ async function generate() {
       } else if (item && (item.status === -1 || item.status === 2)) {
         throw new Error("La generación falló en el servidor");
       }
-      await new Promise(r => setTimeout(r, 20000));
+      await new Promise(r => setTimeout(r, pollMs));
     }
     if (!audios || !audios.length) throw new Error("La generación no terminó (agotado el tiempo)");
 

@@ -19,3 +19,9 @@ desktop.ini
 *.flac
 *.ogg
 *.opus
+
+# Aplicación de escritorio
+node_modules/
+release/
+dist/
+*.log
