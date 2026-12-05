@@ -7,6 +7,7 @@
 Interfaz web moderna y visual conectada a [ACE-Step](https://github.com/ace-step), el modelo de generación musical de código abierto. Sin límites, sin nubes, sin suscripciones: todo corre en tu máquina.
 
 ![Estado](https://img.shields.io/badge/estado-activo-brightgreen)
+![Licencia](https://img.shields.io/badge/Licencia-MIT-green)
 
 </div>
 
